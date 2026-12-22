@@ -21,41 +21,40 @@ export default function ProjectCard({
 }: ProjectCardProps) {
   return (
     <motion.div
-      animate={{ y: [0, -8, 0] }}
-      transition={{
-        duration: 5 + (index % 3),
-        repeat: Infinity,
-        ease: 'easeInOut',
-        delay: index * 0.5,
-      }}
-      className="border border-border bg-muted/20 p-6 flex flex-col group hover:border-primary transition-colors h-full"
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.35, delay: index * 0.08 }}
+      className="glass-card rounded-2xl p-6 md:p-7 flex flex-col group h-full"
     >
       <div className="flex justify-between items-start mb-6">
-        {icon}
+        <div className="p-3 rounded-xl glass-pill border-primary/25">{icon}</div>
         {link && (
           <a
             href={link}
             target="_blank"
             rel="noreferrer"
-            className="text-muted-foreground hover:text-primary transition-colors p-1"
+            className="text-foreground/75 hover:text-primary transition-colors p-2 rounded-lg glass-pill"
             title="Open Link"
           >
-            <ExternalLink className="w-5 h-5" />
+            <ExternalLink className="w-4 h-4" />
           </a>
         )}
       </div>
 
-      <h4 className="text-xl font-bold mb-3 group-hover:text-primary transition-colors">{title}</h4>
-      <p className="text-muted-foreground text-sm leading-relaxed flex-1 mb-6">{description}</p>
+      <h4 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">{title}</h4>
+      <p className="text-foreground/85 text-sm leading-relaxed flex-1 mb-6">{description}</p>
 
-      <div className="flex flex-wrap gap-3 font-mono text-xs text-primary mb-4">
+      <div className="flex flex-wrap gap-2 font-mono text-xs text-primary mb-4">
         {tags.map((tag, i) => (
-          <span key={i}>{tag}</span>
+          <span key={i} className="px-2.5 py-1 rounded-full bg-primary/10 border border-primary/25">
+            {tag}
+          </span>
         ))}
       </div>
 
       {link && (
-        <div className="pt-2 border-t border-border/50">
+        <div className="pt-3 border-t border-white/10">
           <a
             href={link}
             target="_blank"

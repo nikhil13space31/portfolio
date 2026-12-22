@@ -16,12 +16,17 @@ export default function SkillCategory({ title, items, index = 0 }: SkillCategory
         ease: 'easeInOut',
         delay: index * 0.3,
       }}
-      className="border border-border p-4 bg-background h-full"
+      className="glass-card rounded-2xl p-5 h-full"
     >
-      <h4 className="font-mono text-sm text-primary mb-4 border-b border-border/50 pb-2">{title}</h4>
-      <ul className="space-y-2">
+      <h4 className="font-mono text-sm font-semibold text-primary mb-4 border-b border-white/12 pb-2.5">
+        {title}
+      </h4>
+      <ul className="space-y-2.5">
         {items.map((item, i) => (
-          <li key={i} className="text-sm text-muted-foreground flex items-center before:content-['▹'] before:text-primary before:mr-2">
+          <li
+            key={i}
+            className="text-sm text-foreground/85 flex items-center before:content-['▹'] before:text-primary before:mr-2"
+          >
             {item}
           </li>
         ))}

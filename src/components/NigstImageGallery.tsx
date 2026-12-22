@@ -28,7 +28,7 @@ export default function NigstImageGallery() {
           <div
             key={idx}
             onClick={() => setSelectedImg(img.src)}
-            className="group relative h-40 overflow-hidden border border-border bg-black/50 cursor-pointer hover:border-primary transition-all duration-300"
+            className="group relative h-40 overflow-hidden rounded-xl border border-white/15 bg-black/40 backdrop-blur-sm cursor-pointer hover:border-primary/60 transition-all duration-300"
           >
             <img
               src={img.src}
@@ -50,7 +50,7 @@ export default function NigstImageGallery() {
           href="https://lnkd.in/p/gizsSsGQ"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-mono font-bold text-xs hover:bg-primary/90 transition-colors z-20 relative shadow-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-mono font-bold text-xs hover:bg-primary/90 shadow-[0_0_20px_rgba(0,255,102,0.25)] transition-all z-20 relative"
         >
           <ExternalLink className="w-4 h-4" /> View it on LinkedIn
         </a>
@@ -66,10 +66,10 @@ export default function NigstImageGallery() {
             onClick={() => setSelectedImg(null)}
             className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
           >
-            <div className="relative max-w-5xl max-h-[90vh] overflow-hidden border border-primary/50 bg-background/95 p-2">
+            <div className="relative max-w-5xl max-h-[90vh] overflow-hidden rounded-2xl glass-panel p-2">
               <button
                 onClick={() => setSelectedImg(null)}
-                className="absolute top-4 right-4 p-2 bg-background/80 border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors z-50 cursor-pointer"
+                className="absolute top-4 right-4 p-2 rounded-lg glass-pill border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground transition-colors z-50 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

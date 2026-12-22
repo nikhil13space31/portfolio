@@ -30,7 +30,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <header className="fixed top-0 w-full z-50 border-b border-border/50 bg-background/80 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="font-mono text-primary font-bold tracking-tighter text-lg flex items-center gap-1 hover:opacity-80 transition-opacity">
-            NK_ <span className="text-xs text-muted-foreground font-normal hidden sm:inline">| GeoAI Portfolio</span>
+            NSV_ <span className="text-xs text-muted-foreground font-normal hidden sm:inline">| GeoAI Portfolio</span>
           </Link>
           <nav className="flex gap-4 md:gap-6 font-mono text-xs md:text-sm overflow-x-auto py-2">
             <NavLink
