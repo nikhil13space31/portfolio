@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, X, ChevronLeft, ChevronRight, Maximize2, ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -252,111 +253,115 @@ export default function PhotographyGallery() {
         </div>
       )}
 
-      {/* True Fullscreen Image Viewer */}
-      <AnimatePresence>
-        {selectedPhoto && selectedIndex !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={closeLightbox}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            onContextMenu={(e) => e.preventDefault()}
-            className="fixed inset-0 z-[100] w-screen h-[100dvh] bg-black/96 backdrop-blur-md flex flex-col justify-between protected-photo"
-            role="dialog"
-            aria-modal="true"
-            aria-label={selectedPhoto.alt}
-          >
-            {/* Floating Top Bar */}
-            <motion.div
-              initial={false}
-              animate={{ opacity: showControls ? 1 : 0, y: showControls ? 0 : -12 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className={`relative z-[120] flex items-center justify-between px-4 sm:px-6 pt-4 pb-2 ${
-                showControls ? 'pointer-events-auto' : 'pointer-events-none'
-              }`}
-            >
-              <div className="flex items-center gap-3 px-3.5 py-2 rounded-full glass-pill text-xs sm:text-sm font-medium">
-                <span className="text-foreground font-semibold">{selectedPhoto.label}</span>
-                <span className="text-muted-foreground">
-                  {selectedIndex + 1} / {PHOTOS.length}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  closeLightbox();
-                }}
-                className="p-2.5 rounded-full glass-pill border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label="Close fullscreen view"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </motion.div>
-
-            {/* Fullscreen Image Stage */}
-            <div className="relative flex-1 min-h-0 flex items-center justify-center px-2 sm:px-14 pb-6">
-              <motion.button
-                type="button"
-                initial={false}
-                animate={{ opacity: showControls ? 1 : 0 }}
+      {/* True Fullscreen Image Viewer (portaled to body so it floats above the header) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedPhoto && selectedIndex !== null && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  showPrev();
-                }}
-                className={`absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full glass-pill border-white/25 text-foreground hover:text-primary hover:border-primary/50 transition-colors z-[120] cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center ${
-                  showControls ? 'pointer-events-auto' : 'pointer-events-none'
-                }`}
-                aria-label="Previous photo"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </motion.button>
-
-              <div
-                onClick={handleImageTap}
+                onClick={closeLightbox}
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
                 onContextMenu={(e) => e.preventDefault()}
-                className="relative max-w-full max-h-full flex items-center justify-center protected-photo cursor-pointer"
+                className="fixed inset-0 z-[1000] w-screen h-[100dvh] bg-black/96 backdrop-blur-md flex flex-col justify-between protected-photo"
+                role="dialog"
+                aria-modal="true"
+                aria-label={selectedPhoto.alt}
               >
-                <img
-                  src={selectedPhoto.src}
-                  alt={selectedPhoto.alt}
-                  draggable={false}
-                  onContextMenu={(e) => e.preventDefault()}
-                  className="max-w-[96vw] max-h-[82dvh] w-auto h-auto object-contain select-none pointer-events-none protected-photo"
-                />
-                {/* Transparent shield blocks mobile hold-to-save menu */}
-                <div
-                  className="absolute inset-0 z-10 protected-photo"
-                  onContextMenu={(e) => e.preventDefault()}
-                />
-              </div>
+                {/* Floating Top Bar */}
+                <motion.div
+                  initial={false}
+                  animate={{ opacity: showControls ? 1 : 0, y: showControls ? 0 : -12 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className={`relative z-[1020] flex items-center justify-between px-4 sm:px-6 pt-4 pb-2 ${
+                    showControls ? 'pointer-events-auto' : 'pointer-events-none'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 px-3.5 py-2 rounded-full glass-pill text-xs sm:text-sm font-medium">
+                    <span className="text-foreground font-semibold">{selectedPhoto.label}</span>
+                    <span className="text-muted-foreground">
+                      {selectedIndex + 1} / {PHOTOS.length}
+                    </span>
+                  </div>
 
-              <motion.button
-                type="button"
-                initial={false}
-                animate={{ opacity: showControls ? 1 : 0 }}
-                transition={{ duration: 0.2 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  showNext();
-                }}
-                className={`absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full glass-pill border-white/25 text-foreground hover:text-primary hover:border-primary/50 transition-colors z-[120] cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center ${
-                  showControls ? 'pointer-events-auto' : 'pointer-events-none'
-                }`}
-                aria-label="Next photo"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </motion.button>
-            </div>
-          </motion.div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      closeLightbox();
+                    }}
+                    className="p-2.5 rounded-full glass-pill border-primary/50 text-primary hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
+                    aria-label="Close fullscreen view"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </motion.div>
+
+                {/* Fullscreen Image Stage */}
+                <div className="relative flex-1 min-h-0 flex items-center justify-center px-2 sm:px-14 pb-6">
+                  <motion.button
+                    type="button"
+                    initial={false}
+                    animate={{ opacity: showControls ? 1 : 0 }}
+                    transition={{ duration: 0.2 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      showPrev();
+                    }}
+                    className={`absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full glass-pill border-white/25 text-foreground hover:text-primary hover:border-primary/50 transition-colors z-[1020] cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center ${
+                      showControls ? 'pointer-events-auto' : 'pointer-events-none'
+                    }`}
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft className="w-6 h-6" />
+                  </motion.button>
+
+                  <div
+                    onClick={handleImageTap}
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="relative max-w-full max-h-full flex items-center justify-center protected-photo cursor-pointer"
+                  >
+                    <img
+                      src={selectedPhoto.src}
+                      alt={selectedPhoto.alt}
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="max-w-[96vw] max-h-[82dvh] w-auto h-auto object-contain select-none pointer-events-none protected-photo"
+                    />
+                    {/* Transparent shield blocks mobile hold-to-save menu */}
+                    <div
+                      className="absolute inset-0 z-10 protected-photo"
+                      onContextMenu={(e) => e.preventDefault()}
+                    />
+                  </div>
+
+                  <motion.button
+                    type="button"
+                    initial={false}
+                    animate={{ opacity: showControls ? 1 : 0 }}
+                    transition={{ duration: 0.2 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      showNext();
+                    }}
+                    className={`absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full glass-pill border-white/25 text-foreground hover:text-primary hover:border-primary/50 transition-colors z-[1020] cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center ${
+                      showControls ? 'pointer-events-auto' : 'pointer-events-none'
+                    }`}
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight className="w-6 h-6" />
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </section>
   );
 }
