@@ -5,6 +5,7 @@ export default function WaterRipples() {
   const [ripples, setRipples] = useState<{ x: number; y: number; id: number }[]>([]);
 
   useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return;
     let lastSpawnTime = 0;
     const handleMouseMove = (e: MouseEvent) => {
       const now = Date.now();

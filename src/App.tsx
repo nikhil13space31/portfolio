@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Mail, MapPin, Map, Layers, MonitorPlay } from 'lucide-react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { Mail, MapPin, Map, Layers, MonitorPlay, Menu, X } from 'lucide-react';
 import GeoCursor from './components/GeoCursor';
 import WaterRipples from './components/WaterRipples';
 import ExperienceItem from './components/ExperienceItem';
@@ -20,6 +20,8 @@ const NAV_ITEMS = [
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<string>('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroExpanded, setHeroExpanded] = useState(false);
   const { scrollYProgress } = useScroll();
   const opacity = useTransform(scrollYProgress, [0, 0.18], [1, 0]);
   const y = useTransform(scrollYProgress, [0, 0.18], [0, 50]);
@@ -93,7 +95,7 @@ export default function App() {
           >
             NSV_
           </a>
-          <nav className="hidden md:flex gap-1 font-mono text-sm">
+          <nav className="hidden md:flex gap-1 text-sm font-medium" aria-label="Primary navigation">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -119,27 +121,87 @@ export default function App() {
               );
             })}
           </nav>
+
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden p-2.5 rounded-xl glass-pill text-foreground hover:text-primary transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
+
+        {/* Mobile Glass Dropdown Menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.nav
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              aria-label="Mobile navigation"
+              className="md:hidden border-t border-white/12 bg-[#060f0a]/92 backdrop-blur-xl px-4 py-3 flex flex-col gap-1"
+            >
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={() => {
+                      setActiveSection(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`px-4 py-3 rounded-xl text-sm font-medium transition-colors min-h-[44px] flex items-center ${
+                      isActive
+                        ? 'bg-primary/15 text-primary border border-primary/40 font-semibold'
+                        : 'text-foreground/85 hover:bg-white/10 hover:text-primary'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Main Single Page Content */}
-      <main className="relative z-10 max-w-6xl mx-auto px-6 pt-28 pb-24 space-y-32">
+      <main id="main-content" className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-24 md:pt-28 pb-16 md:pb-24 space-y-16 md:space-y-28">
         {/* Hero Section */}
-        <section className="min-h-[82vh] flex flex-col justify-center relative">
+        <section className="min-h-[68vh] md:min-h-[82vh] flex flex-col justify-center relative">
           <motion.div style={{ opacity, y }} className="relative z-10 max-w-4xl">
-            <div className="inline-flex items-center gap-2 font-sans text-sm font-medium text-primary mb-5 px-4 py-1.5 rounded-full glass-pill">
+            <div className="inline-flex items-center gap-2 font-sans text-sm font-medium text-primary mb-4 md:mb-5 px-4 py-1.5 rounded-full glass-pill">
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
               Hello, I&apos;m
             </div>
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-4 leading-tight hero-text-shadow">
+            <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-3 md:mb-4 leading-tight hero-text-shadow">
               Nikhil Satya<br />Vardhan Kada
             </h1>
-            <h2 className="text-2xl md:text-3xl font-medium text-foreground/90 mb-6 hero-text-shadow">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-medium text-foreground/90 mb-5 md:mb-6 hero-text-shadow">
               Geospatial AI Developer
             </h2>
-            <p className="max-w-2xl text-lg text-foreground/90 leading-relaxed mb-10 glass-panel rounded-2xl p-6">
-              Geospatial AI developer with 1+ year of combined full-time and internship experience building and deploying deep learning, LLM-powered, and full-stack GIS systems on UAV and satellite imagery. Fine-tuned SAM 3 ViT-H and U-Net for building and road extraction (91.33% building IoU, 96.61% recall on unseen regions) and shipped production geospatial platforms with FastAPI, Next.js, Gemini API, and GDAL/rasterio.
-            </p>
+            <div className="max-w-2xl mb-7 md:mb-10 glass-panel rounded-2xl p-5 md:p-6">
+              <p
+                className={`text-sm sm:text-base md:text-lg text-foreground/90 leading-relaxed ${
+                  heroExpanded ? '' : 'line-clamp-3 md:line-clamp-none'
+                }`}
+              >
+                Geospatial AI developer with 1+ year of combined full-time and internship experience building and deploying deep learning, LLM-powered, and full-stack GIS systems on UAV and satellite imagery. Fine-tuned SAM 3 ViT-H and U-Net for building and road extraction (91.33% building IoU, 96.61% recall on unseen regions) and shipped production geospatial platforms with FastAPI, Next.js, Gemini API, and GDAL/rasterio.
+              </p>
+              <button
+                type="button"
+                onClick={() => setHeroExpanded((prev) => !prev)}
+                aria-expanded={heroExpanded}
+                className="md:hidden mt-2 text-xs font-semibold text-primary hover:underline cursor-pointer"
+              >
+                {heroExpanded ? 'Show less' : 'Read more'}
+              </button>
+            </div>
 
             <div className="flex flex-wrap gap-3 font-sans text-sm">
               <a
